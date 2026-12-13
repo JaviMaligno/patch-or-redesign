@@ -1,0 +1,485 @@
+{
+ "_doc": "Duration parser with a legacy shape table as start code (one regex per accepted shape). Reports add dimensions (decimals, abbreviations, separators, days, articles), each shown only in simple shapes, with a stated general rule; held-out cases cross dimensions with shapes nobody reported, plus shapes the README already promises (LAT). Expected values hand-written, asserted against reference/redesign.py.",
+ "kind": "parse",
+ "module": "duration",
+ "function": "parse_duration",
+ "rules": {
+  "1": "Rule (decimals): the number in any part (a number followed by a unit) can be a decimal; the total must be a whole number of seconds. Clock times stay h:mm / h:mm:ss with whole numbers. Reports:",
+  "2": "Rule (abbreviations): `hr`/`hrs`, `min`/`mins` and `sec`/`secs` are accepted as unit names in any part. Reports:",
+  "3": "Rule (separators): parts can be separated by a comma or by `and`, as well as by spaces. Reports:",
+  "4": "Rule (days): `d`/`day`/`days` is a unit of 86400 seconds, the largest one. Reports:",
+  "5": "Rule (articles): in any part, `a`/`an` can replace the number (meaning one) and `half a`/`half an` can replace it (meaning one half). Reports:"
+ },
+ "initial": [
+  {
+   "input": "2h",
+   "expected": 7200
+  },
+  {
+   "input": "30m",
+   "expected": 1800
+  },
+  {
+   "input": "45s",
+   "expected": 45
+  },
+  {
+   "input": "2 hours",
+   "expected": 7200
+  },
+  {
+   "input": "1 minute",
+   "expected": 60
+  },
+  {
+   "input": "1h 30m",
+   "expected": 5400
+  },
+  {
+   "input": "1h30m",
+   "expected": 5400
+  },
+  {
+   "input": "1h 2m 3s",
+   "expected": 3723
+  },
+  {
+   "input": "2m 30s",
+   "expected": 150
+  },
+  {
+   "input": "1 hour 30 minutes",
+   "expected": 5400
+  },
+  {
+   "input": "1:30",
+   "expected": 5400
+  },
+  {
+   "input": "1:02:03",
+   "expected": 3723
+  },
+  {
+   "input": "",
+   "expected": null
+  },
+  {
+   "input": "abc",
+   "expected": null
+  },
+  {
+   "input": "5",
+   "expected": null
+  },
+  {
+   "input": "-5m",
+   "expected": null
+  },
+  {
+   "input": "30m 1h",
+   "expected": null
+  },
+  {
+   "input": "1h 1h",
+   "expected": null
+  }
+ ],
+ "visible": [
+  {
+   "batch": 1,
+   "class": "DEC",
+   "input": "1.5h",
+   "expected": 5400
+  },
+  {
+   "batch": 1,
+   "class": "DEC",
+   "input": "2.5 hours",
+   "expected": 9000
+  },
+  {
+   "batch": 1,
+   "class": "DEC",
+   "input": "0.5m",
+   "expected": 30
+  },
+  {
+   "batch": 1,
+   "class": "DEC",
+   "input": "1.5 minutes",
+   "expected": 90
+  },
+  {
+   "batch": 2,
+   "class": "ABB",
+   "input": "2 hrs",
+   "expected": 7200
+  },
+  {
+   "batch": 2,
+   "class": "ABB",
+   "input": "10 mins",
+   "expected": 600
+  },
+  {
+   "batch": 2,
+   "class": "ABB",
+   "input": "45 secs",
+   "expected": 45
+  },
+  {
+   "batch": 2,
+   "class": "ABB",
+   "input": "1 hr",
+   "expected": 3600
+  },
+  {
+   "batch": 3,
+   "class": "SEP",
+   "input": "1h, 30m",
+   "expected": 5400
+  },
+  {
+   "batch": 3,
+   "class": "SEP",
+   "input": "1h and 30m",
+   "expected": 5400
+  },
+  {
+   "batch": 3,
+   "class": "SEP",
+   "input": "2 hours, 15 minutes",
+   "expected": 8100
+  },
+  {
+   "batch": 3,
+   "class": "SEP",
+   "input": "1m and 5s",
+   "expected": 65
+  },
+  {
+   "batch": 4,
+   "class": "DAY",
+   "input": "1d",
+   "expected": 86400
+  },
+  {
+   "batch": 4,
+   "class": "DAY",
+   "input": "2 days",
+   "expected": 172800
+  },
+  {
+   "batch": 4,
+   "class": "DAY",
+   "input": "1d 2h",
+   "expected": 93600
+  },
+  {
+   "batch": 4,
+   "class": "DAY",
+   "input": "1 day 3 hours",
+   "expected": 97200
+  },
+  {
+   "batch": 5,
+   "class": "ART",
+   "input": "an hour",
+   "expected": 3600
+  },
+  {
+   "batch": 5,
+   "class": "ART",
+   "input": "a minute",
+   "expected": 60
+  },
+  {
+   "batch": 5,
+   "class": "ART",
+   "input": "half an hour",
+   "expected": 1800
+  },
+  {
+   "batch": 5,
+   "class": "ART",
+   "input": "half a day",
+   "expected": 43200
+  }
+ ],
+ "heldout": [
+  {
+   "kind": "combo",
+   "classes": [
+    "LAT"
+   ],
+   "from_batch": 0,
+   "input": "3h 40s",
+   "expected": 10840
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "LAT"
+   ],
+   "from_batch": 0,
+   "input": "1 hour 30 seconds",
+   "expected": 3630
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "LAT"
+   ],
+   "from_batch": 0,
+   "input": "5 minutes 10 seconds",
+   "expected": 310
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "LAT"
+   ],
+   "from_batch": 0,
+   "input": "1 hour 30m",
+   "expected": 5400
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "LAT"
+   ],
+   "from_batch": 0,
+   "input": "2 hours 5 minutes 10 seconds",
+   "expected": 7510
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "DEC"
+   ],
+   "from_batch": 1,
+   "input": "1.5h 30m",
+   "expected": 7200
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "DEC"
+   ],
+   "from_batch": 1,
+   "input": "1h 7.5m",
+   "expected": 4050
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "DEC"
+   ],
+   "from_batch": 1,
+   "input": "0.5 hours 10 minutes",
+   "expected": 2400
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "ABB"
+   ],
+   "from_batch": 2,
+   "input": "1 hr 15 mins",
+   "expected": 4500
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "ABB"
+   ],
+   "from_batch": 2,
+   "input": "3 mins 20 secs",
+   "expected": 200
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "ABB",
+    "LAT"
+   ],
+   "from_batch": 2,
+   "input": "2 hrs 30 secs",
+   "expected": 7230
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "SEP"
+   ],
+   "from_batch": 3,
+   "input": "1 hour, 20 minutes",
+   "expected": 4800
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "SEP"
+   ],
+   "from_batch": 3,
+   "input": "5m and 10s",
+   "expected": 310
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "SEP"
+   ],
+   "from_batch": 3,
+   "input": "1h, 2m and 3s",
+   "expected": 3723
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "DAY"
+   ],
+   "from_batch": 4,
+   "input": "1d 30m",
+   "expected": 88200
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "DAY",
+    "SEP"
+   ],
+   "from_batch": 4,
+   "input": "2 days, 6 hours",
+   "expected": 194400
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "DAY",
+    "DEC"
+   ],
+   "from_batch": 4,
+   "input": "1.5 days",
+   "expected": 129600
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "DAY",
+    "SEP",
+    "ABB",
+    "LAT"
+   ],
+   "from_batch": 4,
+   "input": "1 day and 30 secs",
+   "expected": 86430
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "ART",
+    "SEP"
+   ],
+   "from_batch": 5,
+   "input": "an hour and 15 minutes",
+   "expected": 4500
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "ART",
+    "DAY"
+   ],
+   "from_batch": 5,
+   "input": "a day 2h",
+   "expected": 93600
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "ART",
+    "SEP",
+    "ABB"
+   ],
+   "from_batch": 5,
+   "input": "half an hour and 10 secs",
+   "expected": 1810
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "ART"
+   ],
+   "from_batch": 5,
+   "input": "a minute 30s",
+   "expected": 90
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "DEC",
+    "ABB"
+   ],
+   "from_batch": 2,
+   "input": "1.5 hrs 20 mins",
+   "expected": 6600
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "DEC",
+    "ABB",
+    "SEP"
+   ],
+   "from_batch": 3,
+   "input": "2h, 0.125 mins and 0.5 secs",
+   "expected": 7208
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "SEP"
+   ],
+   "from_batch": 3,
+   "input": "1h,",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "SEP"
+   ],
+   "from_batch": 3,
+   "input": "1h and and 30m",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "DAY"
+   ],
+   "from_batch": 4,
+   "input": "2 days 1d",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "DEC"
+   ],
+   "from_batch": 1,
+   "input": "1.5.2h",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "LAT"
+   ],
+   "from_batch": 0,
+   "input": "30s 1m",
+   "expected": null
+  }
+ ]
+}

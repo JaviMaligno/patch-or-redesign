@@ -1,0 +1,254 @@
+{
+ "p000": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "patch",
+  "rep": "r1",
+  "step": "s5"
+ },
+ "p001": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "patch",
+  "rep": "r2",
+  "step": "s5"
+ },
+ "p002": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "stepback",
+  "rep": "r1",
+  "step": "s5"
+ },
+ "p003": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "continue",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p004": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "stepback",
+  "rep": "r1",
+  "step": "s5"
+ },
+ "p005": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "stepback",
+  "rep": "r0",
+  "step": "s5"
+ },
+ "p006": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "continue",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p007": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "patch",
+  "rep": "r0",
+  "step": "s5"
+ },
+ "p008": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "allatonce",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p009": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "stepback",
+  "rep": "r2",
+  "step": "s5"
+ },
+ "p010": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "fresh",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p011": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "clean",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p012": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "clean",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p013": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "continue",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p014": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "clean",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p015": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "clean",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p016": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "allatonce",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p017": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "allatonce",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p018": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "continue",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p019": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "allatonce",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p020": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "continue",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p021": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "patch",
+  "rep": "r1",
+  "step": "s5"
+ },
+ "p022": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "fresh",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p023": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "continue",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p024": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "fresh",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p025": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "allatonce",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p026": {
+  "task": "duration3",
+  "agent": "claude",
+  "arm": "clean",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p027": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "patch",
+  "rep": "r2",
+  "step": "s5"
+ },
+ "p028": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "stepback",
+  "rep": "r0",
+  "step": "s5"
+ },
+ "p029": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "fresh",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p030": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "fresh",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p031": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "fresh",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p032": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "patch",
+  "rep": "r0",
+  "step": "s5"
+ },
+ "p033": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "stepback",
+  "rep": "r2",
+  "step": "s5"
+ },
+ "p034": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "clean",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p035": {
+  "task": "duration3",
+  "agent": "codex",
+  "arm": "allatonce",
+  "rep": "r0",
+  "step": "s1"
+ }
+}

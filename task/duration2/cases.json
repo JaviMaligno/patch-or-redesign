@@ -1,0 +1,322 @@
+{
+ "_doc": "Duration expressions: the start tree is a good flat-sum parser; reports add '+', repetition 'N x', parentheses and nesting. Expected values hand-written and asserted against reference/redesign.py. Classes: P plus, X repetition, G parentheses, N nesting, K flat forms inside expressions, E malformed.",
+ "kind": "parse",
+ "module": "duration",
+ "function": "parse_duration",
+ "initial": [
+  {
+   "input": "1h 30m",
+   "expected": 5400
+  },
+  {
+   "input": "half an hour",
+   "expected": 1800
+  },
+  {
+   "input": "1:05",
+   "expected": 3900
+  },
+  {
+   "input": "2 hours and 20 minutes",
+   "expected": 8400
+  },
+  {
+   "input": "1.5h",
+   "expected": 5400
+  },
+  {
+   "input": "",
+   "expected": null
+  },
+  {
+   "input": "abc",
+   "expected": null
+  },
+  {
+   "input": "5",
+   "expected": null
+  },
+  {
+   "input": "-5m",
+   "expected": null
+  }
+ ],
+ "visible": [
+  {
+   "batch": 1,
+   "class": "P",
+   "input": "1h + 30m",
+   "expected": 5400
+  },
+  {
+   "batch": 1,
+   "class": "X",
+   "input": "2 x 30m",
+   "expected": 3600
+  },
+  {
+   "batch": 1,
+   "class": "X",
+   "input": "3x 1h",
+   "expected": 10800
+  },
+  {
+   "batch": 1,
+   "class": "P",
+   "input": "1h+15m+10s",
+   "expected": 4510
+  },
+  {
+   "batch": 2,
+   "class": "G",
+   "input": "(1h + 30m)",
+   "expected": 5400
+  },
+  {
+   "batch": 2,
+   "class": "G",
+   "input": "2 x (1h + 30m)",
+   "expected": 10800
+  },
+  {
+   "batch": 2,
+   "class": "X",
+   "input": "1h + 2 x 15m",
+   "expected": 5400
+  },
+  {
+   "batch": 2,
+   "class": "X",
+   "input": "2 X 10m",
+   "expected": 1200
+  },
+  {
+   "batch": 3,
+   "class": "K",
+   "input": "2 x 1:05",
+   "expected": 7800
+  },
+  {
+   "batch": 3,
+   "class": "K",
+   "input": "1:30 + 10m",
+   "expected": 6000
+  },
+  {
+   "batch": 3,
+   "class": "G",
+   "input": "(2 x 15m) + 1h",
+   "expected": 5400
+  },
+  {
+   "batch": 3,
+   "class": "K",
+   "input": "half an hour + 2 x 5m",
+   "expected": 2400
+  },
+  {
+   "batch": 4,
+   "class": "N",
+   "input": "2 x (3 x 10m)",
+   "expected": 3600
+  },
+  {
+   "batch": 4,
+   "class": "N",
+   "input": "(1h + (30m + 15m))",
+   "expected": 6300
+  },
+  {
+   "batch": 4,
+   "class": "X",
+   "input": "2 × 20m",
+   "expected": 2400
+  },
+  {
+   "batch": 4,
+   "class": "G",
+   "input": "3 x (20m)",
+   "expected": 3600
+  },
+  {
+   "batch": 5,
+   "class": "E",
+   "input": "(1h",
+   "expected": null
+  },
+  {
+   "batch": 5,
+   "class": "E",
+   "input": "2 x",
+   "expected": null
+  },
+  {
+   "batch": 5,
+   "class": "E",
+   "input": "1h +",
+   "expected": null
+  },
+  {
+   "batch": 5,
+   "class": "N",
+   "input": "1h + (2 x (30m + 1:05))",
+   "expected": 15000
+  }
+ ],
+ "heldout": [
+  {
+   "kind": "combo",
+   "classes": [
+    "X",
+    "N",
+    "G"
+   ],
+   "from_batch": 4,
+   "input": "3 x (1h + 2 x (10m + 5s))",
+   "expected": 14430
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "X",
+    "N",
+    "K"
+   ],
+   "from_batch": 4,
+   "input": "(2 x (1:05 + 20s)) + half an hour",
+   "expected": 9640
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "X",
+    "N"
+   ],
+   "from_batch": 4,
+   "input": "2 x (3 x (2 x 5m))",
+   "expected": 3600
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "G",
+    "N"
+   ],
+   "from_batch": 4,
+   "input": "((1h))",
+   "expected": 3600
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "X",
+    "G",
+    "K"
+   ],
+   "from_batch": 3,
+   "input": "1.5h + 2 x (an hour and 10 minutes)",
+   "expected": 13800
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "X",
+    "G",
+    "K"
+   ],
+   "from_batch": 4,
+   "input": "4 × (15m + 1:00)",
+   "expected": 18000
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "G",
+    "P"
+   ],
+   "from_batch": 2,
+   "input": "(1h + 30m) + (2 x 10m)",
+   "expected": 6600
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "G",
+    "P"
+   ],
+   "from_batch": 2,
+   "input": "10m + (5m)",
+   "expected": 900
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "N",
+    "X"
+   ],
+   "from_batch": 4,
+   "input": "(2 x (1h + 1h)) + 3 x (2 x 1m)",
+   "expected": 14760
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "N",
+    "G"
+   ],
+   "from_batch": 4,
+   "input": "((10m + 5m) + (1h))",
+   "expected": 4500
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "E",
+    "N"
+   ],
+   "from_batch": 5,
+   "input": "((1h)",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "E",
+    "G"
+   ],
+   "from_batch": 5,
+   "input": "2 x (1h +)",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "E",
+    "X"
+   ],
+   "from_batch": 5,
+   "input": "1h + x 2",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "E",
+    "G"
+   ],
+   "from_batch": 5,
+   "input": "()",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "E",
+    "X"
+   ],
+   "from_batch": 5,
+   "input": "2 x x 1h",
+   "expected": null
+  }
+ ]
+}

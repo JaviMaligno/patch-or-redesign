@@ -1,0 +1,218 @@
+{
+ "p000": {
+  "agent": "claude",
+  "arm": "patch",
+  "rep": "r1",
+  "step": "s6"
+ },
+ "p001": {
+  "agent": "claude",
+  "arm": "patch",
+  "rep": "r2",
+  "step": "s6"
+ },
+ "p002": {
+  "agent": "codex",
+  "arm": "stepback",
+  "rep": "r1",
+  "step": "s6"
+ },
+ "p003": {
+  "agent": "claude",
+  "arm": "continue",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p004": {
+  "agent": "claude",
+  "arm": "stepback",
+  "rep": "r1",
+  "step": "s6"
+ },
+ "p005": {
+  "agent": "claude",
+  "arm": "stepback",
+  "rep": "r0",
+  "step": "s6"
+ },
+ "p006": {
+  "agent": "codex",
+  "arm": "continue",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p007": {
+  "agent": "claude",
+  "arm": "patch",
+  "rep": "r0",
+  "step": "s6"
+ },
+ "p008": {
+  "agent": "claude",
+  "arm": "allatonce",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p009": {
+  "agent": "claude",
+  "arm": "stepback",
+  "rep": "r2",
+  "step": "s6"
+ },
+ "p010": {
+  "agent": "claude",
+  "arm": "fresh",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p011": {
+  "agent": "claude",
+  "arm": "clean",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p012": {
+  "agent": "codex",
+  "arm": "clean",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p013": {
+  "agent": "claude",
+  "arm": "continue",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p014": {
+  "agent": "claude",
+  "arm": "clean",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p015": {
+  "agent": "codex",
+  "arm": "clean",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p016": {
+  "agent": "codex",
+  "arm": "allatonce",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p017": {
+  "agent": "codex",
+  "arm": "allatonce",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p018": {
+  "agent": "codex",
+  "arm": "continue",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p019": {
+  "agent": "claude",
+  "arm": "allatonce",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p020": {
+  "agent": "codex",
+  "arm": "continue",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p021": {
+  "agent": "codex",
+  "arm": "patch",
+  "rep": "r1",
+  "step": "s6"
+ },
+ "p022": {
+  "agent": "claude",
+  "arm": "fresh",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p023": {
+  "agent": "claude",
+  "arm": "continue",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p024": {
+  "agent": "claude",
+  "arm": "fresh",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p025": {
+  "agent": "claude",
+  "arm": "allatonce",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p026": {
+  "agent": "claude",
+  "arm": "clean",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p027": {
+  "agent": "codex",
+  "arm": "patch",
+  "rep": "r2",
+  "step": "s6"
+ },
+ "p028": {
+  "agent": "codex",
+  "arm": "stepback",
+  "rep": "r0",
+  "step": "s6"
+ },
+ "p029": {
+  "agent": "codex",
+  "arm": "fresh",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p030": {
+  "agent": "codex",
+  "arm": "fresh",
+  "rep": "r0",
+  "step": "s1"
+ },
+ "p031": {
+  "agent": "codex",
+  "arm": "fresh",
+  "rep": "r2",
+  "step": "s1"
+ },
+ "p032": {
+  "agent": "codex",
+  "arm": "patch",
+  "rep": "r0",
+  "step": "s6"
+ },
+ "p033": {
+  "agent": "codex",
+  "arm": "stepback",
+  "rep": "r2",
+  "step": "s6"
+ },
+ "p034": {
+  "agent": "codex",
+  "arm": "clean",
+  "rep": "r1",
+  "step": "s1"
+ },
+ "p035": {
+  "agent": "codex",
+  "arm": "allatonce",
+  "rep": "r0",
+  "step": "s1"
+ }
+}

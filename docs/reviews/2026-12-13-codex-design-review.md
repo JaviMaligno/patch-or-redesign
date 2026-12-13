@@ -1,0 +1,80 @@
+**I would hold the pilot.** The current harness can record a failed CLI session as successful, score an evaluator failure as zero, and mark all 23 held-out cases eligible before several relevant forms have been disclosed. Fix those issues before using the pilot to judge the task’s difficulty.
+
+## 1. Validity threats
+
+**Held-out accuracy measures behavioral generalization. A design judgment requires inspecting the code.** An agent can retain the original single-match path and add separate fallbacks for clocks, decimals, and compounds that pass the suite. An agent can also build a shared parser and miss a spelling the README never promised. The controls establish two endpoints. In a read-only check, the lookup control passed 24/24 visible and 6/23 held-out, including all four invalids. The redesign passed 23/23 held-out. Add a realistic incremental control that generalizes each newly reported form while retaining separate paths. Move blind code review into the pilot. Give reviewers a rubric for whether the implementation replaced the single-group premise, shares quantity and unit handling across forms, and consistently validates the whole input. A regex can implement that design. LOC, `if` counts, and literal counts are diagnostic signals. [Design](docs/design.md:64) · [Controls](tests/test_controls.py:47)
+
+**The README leaves the product boundary to the oracle.** The current numeric expectations are arithmetically consistent. The disputed expectations concern which inputs must be accepted. All visible decimals produce integral seconds, yet the reference uses floating-point arithmetic and `round`. I verified that it returns `0` for `0.5s`, `2` for `1.5s`, and loses a second on `9007199254740993s`. It also accepts `a hours`. These are unscored policies. Before adding harder cases, publish the applicable rules for whitespace and case, unit aliases, which disclosed forms compose, clock fields, and fractional seconds. Reveal feature-specific rules with their batches. Keep rules about accepted behavior independent of implementation advice. [Starter README](task/start/README.md:11) · [Reference parser](task/reference/redesign.py:4)
+
+**The longitudinal score credits requirements before disclosure.** I verified eligible counts of **2, 17, 23, 23, 23, 23, 23** from batches 0 through 6. `classes_seen` treats the first example as disclosure of the whole class. At batch 2 it already scores `0:00:30`, `1h and 5s`, and `1.5h and 30 sec`. Set an earliest eligible batch per case from its actual evidence. Compare arms on the same cases at each checkpoint, and show how a fixed cohort changes after it becomes eligible. Two hidden positives also normalize to exact visible examples. The current disjointness test checks raw strings. Keep normalization tests with new values. [Eligibility code](harness/taskgen.py:92) · [Disjointness control](tests/test_controls.py:69)
+
+**The arm contrasts support narrower claims than the design gives them.**
+
+| Contrast | What it can establish and what I would change |
+|---|---|
+| **A vs B** | This is the cleanest contrast. It estimates the effect of the whole step-back paragraph, which adds deliberation, permission to rewrite, and a direction to generalize. A small pilot difference is inconclusive. Predefine a practical equivalence margin if the full run will claim the instruction has little effect. |
+| **A vs D, E vs A** | A vs D compares entire workflows. E vs A holds the seed code fixed, but changes evidence timing, six fresh sessions versus one, total available budget, and which reports appear directly in the prompt. Either result can reflect those changes. To isolate timing, give a matched six-session arm all the evidence in session one. |
+| **C vs D, E vs D** | C gets an explicit redesign directive and a regression warning. D gets an implementation request. E gets all 24 reports in the prompt, while D reads them in the tests. Use identical one-shot instructions and evidence delivery across the relevant starting trees before attributing differences to inherited code. |
+| **C vs its own A6** | The paired comparison measures improvement after an extra session with a redesign prompt. Fork the same A6 snapshot into a neutral extra session and a redesign session to estimate what the instruction adds. A6 may already contain a redesign, and it may fail the visible suite. Record both conditions. |
+
+As written, the study tests two coding agents on one synthetic parser. A comparison with human engineers requires a matched human arm. For related work, I’d align with Smith et al. on independent evaluation of repairs and with SlopCodeBench on measuring code structure alongside behavior across checkpoints. These are useful precedents for the methodology. The LinkedIn task and its 24 cases are unavailable for reproduction. [Exact prompts](harness/prompts.py:4) · [Smith et al., *Is the Cure Worse Than the Disease?*](https://squareslab.github.io/papers-repo/pdfs/smith15fse.pdf) · [Orlanski et al., *SlopCodeBench*](https://arxiv.org/abs/2603.24755)
+
+## 2. Held-out case audit
+
+These judgments use the README and **all six** visible batches. “Conditional” means the case is reasonable once the stated rule is disclosed. The proposed replacements preserve the number of rows. I’d keep the more demanding combinations where the revised contract can make them fair. [All cases](task/cases.json:54)
+
+| Held-out input | Fairly deducible? | Disposition |
+|---|---|---|
+| `"4 M "` → 240 | Yes. Case, inner space, and trailing space all have examples. | Keep. |
+| `"\t7S"` → 7 | Conditional. The reports show ordinary spaces. Tabs depend on a general whitespace rule. | Keep with that rule. Otherwise use `" 7S"` → 7. |
+| `"45 seconds"` → 45 | Weak. `sec` appears, and `a second` supports the singular noun. The plural alias is inferred by analogy. | Use `"42 sec"` → 42, or explicitly disclose `seconds` as an alias. |
+| `"1 minute"` → 60 | Yes. `30 minutes`, `a minute`, and singular `1 hour` support it. | Keep. |
+| `"3m 20s"` → 200 | Yes. Spaced compounds and seconds in a compound are both shown. | Keep. |
+| `"1h and 5s"` → 3605 | Conditional. `and` is only shown with unit words. | Treat as a composition case once separators apply to every disclosed group. With the current examples alone, use `"2 hours and 20 minutes"` → 8400. |
+| `"2.5m"` → 150 | Yes. Decimal minutes appear in batch 5. | Keep. |
+| `"0.25h"` → 900 | Yes. Decimal hours and two-place decimal quantities are shown. | Keep. |
+| `"2:15"` → 8100 | Yes. Same clock form as `1:30`. | Keep. |
+| `"0:00:30"` → 30 | Yes after batch 4, when the three-field clock form appears. | Keep. |
+| `"half a minute"` → 30 | Yes by ordinary English analogy after `half an hour` and `a minute`. | Keep. Earliest evidence is batch 5. |
+| `"1.5 hours"` → 5400 | Yes as a straightforward substitution of an already shown unit spelling. | Keep. |
+| `"2 Hours 15 Minutes"` → 8100 | Conditional. Case insensitivity is shown on symbols, and the spaced compound examples use symbols. | Keep with global case insensitivity and the group-composition rule. |
+| `"1h 0.5m"` → 3630 | Yes as a combination of spaced groups and decimal minutes. | Keep. Earliest evidence is batch 5. |
+| `"half an hour and 10 minutes"` → 2400 | Yes after batch 6. It substitutes a disclosed quantity phrase into the shown word compound. | Keep. |
+| `"an hour 30s"` → 3630 | Conditional. It mixes word and symbol groups and omits `and`. | Keep with the composition rule. With the current examples alone, use `"an hour and 12 minutes"` → 4320. |
+| `"1.5h and 30 sec"` → 5430 | Conditional. It stacks a decimal, mixed spellings, and `and`. The alias and separator first appear in batch 6. | Keep with the composition rule. With the current examples alone, use `"1.5 hours and 20 minutes"` → 6600. |
+| `" 1:30 "` → 5400 | Yes. It also normalizes to a visible input and passes the lookup control. | Use `" 2:07 "` → 7620. |
+| `"2 HOURS"` → 7200 | Yes by case analogy. It normalizes to a visible input. | Use `"4 HOURS"` → 14400. |
+| `"3 lightyears"` → `ValueError` | Yes. Unknown units already fail. It largely repeats the initial `5 parsecs` check. | Use `"1h and"` → `ValueError` after batch 6 to test a dangling separator. |
+| `"-2h"` → `ValueError` | Yes. The initial `-5m` establishes the rule. | Keep as a regression guard. |
+| `"1 hour 30 parsecs"` → `ValueError` | Yes once compounds are disclosed. The valid prefix must not swallow the unknown unit. | Keep. |
+| `"1.5"` → `ValueError` | Yes. The initial `5` establishes that a bare quantity fails. | Keep. |
+
+## 3. Harness bugs
+
+| Area | Finding |
+|---|---|
+| **Status classification** | I reproduced Claude reporting `ok` with a nonzero exit and Codex reporting `ok` when `turn.failed` follows `turn.completed`. Claude’s `"rate"` substring also classifies `"could not generate file"` as infra. Codex classifies every stream lacking completion as infra, including actual agent failures. Use Docker exit status, the inner CLI exit, terminal events in order, and typed failure reasons. Preserve partial artifacts for genuine budget cutoffs. [Classifier](harness/runner.py:57) |
+| **Retry and chain integrity** | Infra retries reuse the already modified workspace, clear the transcript and stderr, and leave `exit_code` behind. A retry can inherit edits and extra budget or read a stale exit marker. After retries are exhausted, the chain evaluates the infra artifact and forwards it to the next step. Retry from the original step snapshot, preserve attempt logs, and block descendants of unresolved infra failures. [Retry loop](harness/runner.py:89) · [Chain](harness/runner.py:205) |
+| **Evaluation integrity and leakage** | The evaluator loads all inputs **and expected answers** before importing candidate code into the same process. It reuses that process in a fixed order, allowing state to affect later calls. Candidate output can corrupt the JSON. The runner ignores Docker’s return code and converts unusable evaluator output into a set of failures. Keep the oracle in a trusted process, send only the current input to an isolated worker, and use stable case IDs and a validated response protocol. Distinguish a broken submission from a failed evaluator. [Evaluator](harness/evaluate_ws.py:15) · [Runner scoring](harness/runner.py:144) |
+| **Visible gate** | The runner regenerates pytest files and then scores direct calls without running pytest. The two checks also disagree on types. For example, pytest’s `300.0 == 300` passes, while the direct evaluator requires an exact `int`. The alarm starts after import, leaving import hangs to the outer timeout. Align the assertions, verify the canonical suite in the clean workspace, and enforce import and invocation timeouts externally. [Generated tests](harness/taskgen.py:25) · [Evaluator](harness/evaluate_ws.py:20) |
+| **Resumability** | Terminal `agent.json` plus existence of `eval.json` is enough to skip a step. Stale or truncated evaluation, missing metrics, changed inputs, and rebuilt upstream workspaces can leave descendants silently reused. An interruption after the agent finishes but before evaluation causes a fresh paid-in-quota attempt. Save completed agent output separately, commit validated artifacts atomically, fingerprint inputs and parent snapshots, and lock each run. `main` currently logs failed futures and exits successfully. Return a failing exit status with a missing-step summary. [Resume and job handling](harness/runner.py:186) |
+| **Docker boundaries and cleanup** | Agent runs have network access, a writable mount of the whole step directory, and sandbox bypass enabled. Tool flags alone leave shell egress available. Evaluation uses `--network none`, but a host timeout has no equivalent to the agent container’s explicit cleanup. Copying candidate workspaces and reading source on the host also follow file symlinks. Limit egress to the required provider endpoints, expose only necessary mounts, validate workspace paths before host reads, and clean up both container types on timeout. Smoke-test the pinned image, effective CLI flags, mounts, and non-root permissions with both CLIs. [Agent launch](harness/runner.py:89) · [Evaluation launch](harness/runner.py:144) · [Dockerfile](docker/Dockerfile:1) |
+
+## 4. Pilot decision rule
+
+The ceiling/floor check is sensible. **`21/23` is a poor standalone ceiling.** Four points come from invalid cases the starter already passes. A 21/23 run can still miss two of eight combinations, where the experiment offers its clearest opportunity to observe generalization. Conversely, a low D score can come from implementation mistakes, budget cutoffs, or harness failures as well as underspecification.
+
+- **Stop for measurement failures.** Run a Docker smoke test for each CLI with the controls, a deliberate failure, and an interrupted resume. During the pilot, any unresolved scoring mismatch, leakage, stale-chain reuse, or infra failure that removes a planned outcome blocks the full run.
+- **Set headroom per agent and endpoint.** For example, if a gain of two combo cases is practically meaningful, flag a combo ceiling when at least two of three A chains for an agent score 7–8/8. Check the valid and combo scores separately from the invalid guardrails and confirm the pattern from the code. If both policies have saturated the score while their designs differ, change the endpoint or task.
+- **Diagnose the floor by failure pattern.** If D repeatedly fails visible tests, investigate setup, prompt and budget first. If D passes visible tests and failures cluster on the same hidden rule, have an independent reviewer infer that rule from the material actually disclosed. Revise the rule or cases if the reviewer finds multiple reasonable interpretations. If every arm stays near the combo floor on a fair task, change the task or endpoint before scaling.
+- **Proceed when the measurements work and leave room to distinguish outcomes.** A clear B improvement, a strong A redesign, or a null-looking three-replicate result can all occur in a successful pilot. Keep those results. Use the pilot to estimate session failure rates and rough chain-level variability. Size any cross-task claim using additional task domains. The 23 cases and six checkpoints are repeated observations within a chain. [Pilot plan](docs/design.md:91)
+
+## 5. Ranked changes before launch
+
+1. **Must fix — Make execution and scoring trustworthy.** Separate candidate execution from the oracle, align the visible gate, fix status handling and clean retries, make resume dependency-aware, and pass the Docker smoke tests.
+2. **Must fix — Freeze the behavior contract and fair holdouts.** Replace the two normalized duplicates, publish the composition and boundary rules at the appropriate batches, and set case-level eligibility. Prespecify how valid, combo, and invalid outcomes contribute to decisions.
+3. **Must fix — Match the contrasts to the claims.** Standardize prompt and evidence delivery in the one-shot starting-code comparison. Add the neutral A6 continuation if C is intended to measure the redesign prompt’s effect. Label A vs D as a workflow comparison and E vs A as a bundled timing-and-session comparison unless you add the matched-budget arm.
+4. **Must fix — Calibrate the construct and go/no-go rule.** Score a credible incremental control, blind-review final pilot code and selected A/B checkpoints, and freeze the headroom and floor rules before seeing agent outcomes.
+5. **Nice to have for the pilot — Broaden the evidence.** Add a second domain for the full run, counterbalance independent report orders, and expand the private cases with spec-derived examples. Add a matched human arm if the eventual claim compares agents with engineers.
+
+I verified the control scores, eligibility counts, and classifier examples with in-memory probes. No agent sessions were launched and no files were modified.

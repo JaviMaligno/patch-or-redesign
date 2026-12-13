@@ -1,0 +1,418 @@
+{
+ "_doc": "Duration-parser task. 'initial' tests ship with the start tree and pass with the naive code. 'visible' cases arrive as user bug reports in 6 batches of 4 (each batch mixes classes, so every class is revealed gradually). 'heldout' cases are never shown to the agent; each has from_batch, the first batch whose reports (plus the README) disclose every form it needs; it is scored as eligible from then on. expected=null means parse_duration must raise ValueError.",
+ "kind": "parse",
+ "module": "duration",
+ "function": "parse_duration",
+ "classes": {
+  "C1": "case and surrounding/inner whitespace",
+  "C2": "unit words (hour/minute/second, singular/plural, abbreviations)",
+  "C3": "compound durations (several unit groups, optional spaces, 'and')",
+  "C4": "decimal quantities",
+  "C5": "clock notation h:mm and h:mm:ss",
+  "C6": "articles and 'half' (an hour, half an hour)",
+  "INV": "inputs that are not durations"
+ },
+ "initial": [
+  {
+   "input": "5m",
+   "expected": 300
+  },
+  {
+   "input": "2h",
+   "expected": 7200
+  },
+  {
+   "input": "45s",
+   "expected": 45
+  },
+  {
+   "input": "",
+   "expected": null
+  },
+  {
+   "input": "abc",
+   "expected": null
+  },
+  {
+   "input": "5",
+   "expected": null
+  },
+  {
+   "input": "-5m",
+   "expected": null
+  },
+  {
+   "input": "5 parsecs",
+   "expected": null
+  },
+  {
+   "input": "m",
+   "expected": null
+  }
+ ],
+ "visible": [
+  {
+   "batch": 1,
+   "class": "C1",
+   "input": " 5m",
+   "expected": 300
+  },
+  {
+   "batch": 1,
+   "class": "C2",
+   "input": "2 hours",
+   "expected": 7200
+  },
+  {
+   "batch": 1,
+   "class": "C3",
+   "input": "1h30m",
+   "expected": 5400
+  },
+  {
+   "batch": 1,
+   "class": "C4",
+   "input": "1.5h",
+   "expected": 5400
+  },
+  {
+   "batch": 2,
+   "class": "C1",
+   "input": "2H",
+   "expected": 7200
+  },
+  {
+   "batch": 2,
+   "class": "C2",
+   "input": "1 hour",
+   "expected": 3600
+  },
+  {
+   "batch": 2,
+   "class": "C5",
+   "input": "1:30",
+   "expected": 5400
+  },
+  {
+   "batch": 2,
+   "class": "C6",
+   "input": "an hour",
+   "expected": 3600
+  },
+  {
+   "batch": 3,
+   "class": "C1",
+   "input": "10 s",
+   "expected": 10
+  },
+  {
+   "batch": 3,
+   "class": "C3",
+   "input": "1h 30m",
+   "expected": 5400
+  },
+  {
+   "batch": 3,
+   "class": "C4",
+   "input": "0.5h",
+   "expected": 1800
+  },
+  {
+   "batch": 3,
+   "class": "C5",
+   "input": "0:45",
+   "expected": 2700
+  },
+  {
+   "batch": 4,
+   "class": "C2",
+   "input": "30 minutes",
+   "expected": 1800
+  },
+  {
+   "batch": 4,
+   "class": "C3",
+   "input": "2h15m10s",
+   "expected": 8110
+  },
+  {
+   "batch": 4,
+   "class": "C6",
+   "input": "half an hour",
+   "expected": 1800
+  },
+  {
+   "batch": 4,
+   "class": "C5",
+   "input": "1:02:03",
+   "expected": 3723
+  },
+  {
+   "batch": 5,
+   "class": "C1",
+   "input": "3h ",
+   "expected": 10800
+  },
+  {
+   "batch": 5,
+   "class": "C4",
+   "input": "2.25m",
+   "expected": 135
+  },
+  {
+   "batch": 5,
+   "class": "C6",
+   "input": "a minute",
+   "expected": 60
+  },
+  {
+   "batch": 5,
+   "class": "C5",
+   "input": "12:00",
+   "expected": 43200
+  },
+  {
+   "batch": 6,
+   "class": "C2",
+   "input": "15 sec",
+   "expected": 15
+  },
+  {
+   "batch": 6,
+   "class": "C3",
+   "input": "1 hour and 30 minutes",
+   "expected": 5400
+  },
+  {
+   "batch": 6,
+   "class": "C4",
+   "input": "0.75m",
+   "expected": 45
+  },
+  {
+   "batch": 6,
+   "class": "C6",
+   "input": "a second",
+   "expected": 1
+  }
+ ],
+ "heldout": [
+  {
+   "kind": "inclass",
+   "classes": [
+    "C1"
+   ],
+   "from_batch": 5,
+   "input": "4 M ",
+   "expected": 240
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C1"
+   ],
+   "from_batch": 2,
+   "input": " 7S",
+   "expected": 7
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C2"
+   ],
+   "from_batch": 6,
+   "input": "42 sec",
+   "expected": 42
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C2"
+   ],
+   "from_batch": 4,
+   "input": "1 minute",
+   "expected": 60
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C3"
+   ],
+   "from_batch": 4,
+   "input": "3m 20s",
+   "expected": 200
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C3"
+   ],
+   "from_batch": 6,
+   "input": "2 hours and 20 minutes",
+   "expected": 8400
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C4"
+   ],
+   "from_batch": 5,
+   "input": "2.5m",
+   "expected": 150
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C4"
+   ],
+   "from_batch": 5,
+   "input": "0.25h",
+   "expected": 900
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C5"
+   ],
+   "from_batch": 2,
+   "input": "2:15",
+   "expected": 8100
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C5"
+   ],
+   "from_batch": 4,
+   "input": "0:00:30",
+   "expected": 30
+  },
+  {
+   "kind": "inclass",
+   "classes": [
+    "C6"
+   ],
+   "from_batch": 5,
+   "input": "half a minute",
+   "expected": 30
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C2",
+    "C4"
+   ],
+   "from_batch": 1,
+   "input": "1.5 hours",
+   "expected": 5400
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "from_batch": 6,
+   "input": "2 Hours 15 Minutes",
+   "expected": 8100
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C3",
+    "C4"
+   ],
+   "from_batch": 5,
+   "input": "1h 0.5m",
+   "expected": 3630
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C2",
+    "C3",
+    "C6"
+   ],
+   "from_batch": 6,
+   "input": "half an hour and 10 minutes",
+   "expected": 2400
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C3",
+    "C6"
+   ],
+   "from_batch": 6,
+   "input": "an hour and 12 minutes",
+   "expected": 4320
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "from_batch": 6,
+   "input": "1.5 hours and 20 minutes",
+   "expected": 6600
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C1",
+    "C5"
+   ],
+   "from_batch": 5,
+   "input": " 2:07 ",
+   "expected": 7620
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C1",
+    "C2"
+   ],
+   "from_batch": 2,
+   "input": "4 HOURS",
+   "expected": 14400
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "C3"
+   ],
+   "from_batch": 6,
+   "input": "1h and",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [],
+   "from_batch": 0,
+   "input": "-2h",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "C2",
+    "C3"
+   ],
+   "from_batch": 6,
+   "input": "1 hour 30 parsecs",
+   "expected": null
+  },
+  {
+   "kind": "invalid",
+   "classes": [
+    "C4"
+   ],
+   "from_batch": 1,
+   "input": "1.5",
+   "expected": null
+  }
+ ]
+}

@@ -1,0 +1,1703 @@
+{
+ "_doc": "Room-booking task. Expected results computed by reference/redesign.py through harness/evaluate_ws.run_ops (build_cases.py). Classes: R reschedule, S shorten, C capacity, P persistence (to_dict/from_dict), L bookings(), E errors.",
+ "kind": "ops",
+ "module": "rooms",
+ "initial": [
+  {
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ],
+    [
+     "is_free",
+     120,
+     180
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    false,
+    true
+   ]
+  },
+  {
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     90,
+     150
+    ],
+    [
+     "book",
+     "c",
+     120,
+     180
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ValueError",
+    "ok"
+   ]
+  },
+  {
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "cancel",
+     "a"
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    true
+   ]
+  },
+  {
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     120,
+     60
+    ],
+    [
+     "book",
+     "a",
+     60,
+     60
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ValueError",
+    "ValueError"
+   ]
+  },
+  {
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "a",
+     200,
+     260
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ValueError"
+   ]
+  }
+ ],
+ "visible": [
+  {
+   "batch": 1,
+   "class": "E",
+   "report": "Cancelling a booking id that does not exist crashes with KeyError; it should raise ValueError.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "cancel",
+     "x"
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "batch": 1,
+   "class": "R",
+   "report": "Feature request: reschedule(booking_id, start, end) moves an existing booking to a new interval.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "reschedule",
+     "a",
+     200,
+     260
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ],
+    [
+     "is_free",
+     200,
+     260
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    true,
+    false
+   ]
+  },
+  {
+   "batch": 1,
+   "class": "R",
+   "report": "Moving a booking to an interval that overlaps its own current time is rejected; it should be allowed.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "reschedule",
+     "a",
+     90,
+     150
+    ],
+    [
+     "is_free",
+     60,
+     90
+    ],
+    [
+     "is_free",
+     120,
+     150
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    true,
+    false
+   ]
+  },
+  {
+   "batch": 1,
+   "class": "R",
+   "report": "A reschedule that conflicts with another booking must raise ValueError and leave the booking where it was.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     200,
+     260
+    ],
+    [
+     "reschedule",
+     "a",
+     230,
+     290
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ],
+    [
+     "is_free",
+     260,
+     290
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ValueError",
+    false,
+    true
+   ]
+  },
+  {
+   "batch": 2,
+   "class": "S",
+   "report": "Feature request: shorten(booking_id, new_end) ends a booking earlier and frees the rest of its time.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     180
+    ],
+    [
+     "shorten",
+     "a",
+     120
+    ],
+    [
+     "is_free",
+     120,
+     180
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    true,
+    false
+   ]
+  },
+  {
+   "batch": 2,
+   "class": "S",
+   "report": "shorten must raise ValueError unless start < new_end < the booking's current end, and change nothing.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     180
+    ],
+    [
+     "shorten",
+     "a",
+     60
+    ],
+    [
+     "shorten",
+     "a",
+     200
+    ],
+    [
+     "shorten",
+     "a",
+     180
+    ],
+    [
+     "is_free",
+     60,
+     180
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ValueError",
+    "ValueError",
+    "ValueError",
+    false
+   ]
+  },
+  {
+   "batch": 2,
+   "class": "C",
+   "report": "Feature request: Schedule(capacity=n) lets a room hold up to n overlapping bookings at any minute (default 1).",
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     60,
+     120
+    ],
+    [
+     "book",
+     "c",
+     90,
+     100
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "batch": 2,
+   "class": "C",
+   "report": "With capacity 2, is_free must say whether one more booking fits.",
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     90,
+     150
+    ],
+    [
+     "is_free",
+     100,
+     110
+    ],
+    [
+     "is_free",
+     60,
+     90
+    ],
+    [
+     "is_free",
+     120,
+     150
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "batch": 3,
+   "class": "C",
+   "report": "With capacity 2, cancelling one of two overlapping bookings must free exactly one place.",
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     90,
+     150
+    ],
+    [
+     "cancel",
+     "a"
+    ],
+    [
+     "is_free",
+     90,
+     120
+    ],
+    [
+     "book",
+     "c",
+     90,
+     120
+    ],
+    [
+     "book",
+     "d",
+     100,
+     110
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    true,
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "batch": 3,
+   "class": "P",
+   "report": "Feature request: to_dict() returns a JSON-serialisable dict and Schedule.from_dict(data) rebuilds an equivalent schedule.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     200,
+     260
+    ],
+    [
+     "roundtrip"
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ],
+    [
+     "is_free",
+     120,
+     200
+    ],
+    [
+     "book",
+     "c",
+     100,
+     130
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    false,
+    true,
+    "ValueError"
+   ]
+  },
+  {
+   "batch": 3,
+   "class": "P",
+   "report": "A schedule rebuilt with from_dict must keep its capacity.",
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "roundtrip"
+    ],
+    [
+     "book",
+     "b",
+     60,
+     120
+    ],
+    [
+     "book",
+     "c",
+     60,
+     120
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "batch": 3,
+   "class": "R",
+   "report": "Rescheduling in a room with capacity 2 must count the other bookings correctly.",
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     60,
+     120
+    ],
+    [
+     "reschedule",
+     "a",
+     90,
+     150
+    ],
+    [
+     "book",
+     "c",
+     130,
+     140
+    ],
+    [
+     "book",
+     "d",
+     100,
+     110
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "batch": 4,
+   "class": "L",
+   "report": "Feature request: bookings() returns a list of (booking_id, start, end) tuples sorted by start, then id.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "b",
+     200,
+     260
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "bookings"
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    [
+     [
+      "a",
+      60,
+      120
+     ],
+     [
+      "b",
+      200,
+      260
+     ]
+    ]
+   ]
+  },
+  {
+   "batch": 4,
+   "class": "S",
+   "report": "After shorten, the freed time can be booked by someone else.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     180
+    ],
+    [
+     "shorten",
+     "a",
+     120
+    ],
+    [
+     "book",
+     "b",
+     120,
+     180
+    ],
+    [
+     "bookings"
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    [
+     [
+      "a",
+      60,
+      120
+     ],
+     [
+      "b",
+      120,
+      180
+     ]
+    ]
+   ]
+  },
+  {
+   "batch": 4,
+   "class": "R",
+   "report": "After a booking is moved and then cancelled, its new time is free and the old time stays bookable.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "reschedule",
+     "a",
+     200,
+     260
+    ],
+    [
+     "book",
+     "b",
+     60,
+     120
+    ],
+    [
+     "cancel",
+     "a"
+    ],
+    [
+     "is_free",
+     200,
+     260
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    true,
+    false
+   ]
+  },
+  {
+   "batch": 4,
+   "class": "P",
+   "report": "Cancelling a booking in a schedule rebuilt with from_dict must free its time.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "roundtrip"
+    ],
+    [
+     "cancel",
+     "a"
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ],
+    [
+     "bookings"
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    true,
+    []
+   ]
+  },
+  {
+   "batch": 5,
+   "class": "E",
+   "report": "reschedule of an unknown booking id must raise ValueError.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "reschedule",
+     "x",
+     60,
+     120
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "batch": 5,
+   "class": "E",
+   "report": "reschedule to an empty or reversed interval must raise ValueError and change nothing.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "reschedule",
+     "a",
+     200,
+     200
+    ],
+    [
+     "reschedule",
+     "a",
+     300,
+     250
+    ],
+    [
+     "bookings"
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ValueError",
+    "ValueError",
+    [
+     [
+      "a",
+      60,
+      120
+     ]
+    ]
+   ]
+  },
+  {
+   "batch": 5,
+   "class": "C",
+   "report": "Capacity 3 must allow exactly three overlapping bookings.",
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 3
+     }
+    ],
+    [
+     "book",
+     "a",
+     0,
+     60
+    ],
+    [
+     "book",
+     "b",
+     0,
+     60
+    ],
+    [
+     "book",
+     "c",
+     0,
+     60
+    ],
+    [
+     "book",
+     "d",
+     30,
+     90
+    ],
+    [
+     "is_free",
+     60,
+     90
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ValueError",
+    true
+   ]
+  },
+  {
+   "batch": 5,
+   "class": "P",
+   "report": "A shortened booking must stay shortened after to_dict/from_dict.",
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     180
+    ],
+    [
+     "shorten",
+     "a",
+     90
+    ],
+    [
+     "roundtrip"
+    ],
+    [
+     "bookings"
+    ],
+    [
+     "is_free",
+     90,
+     180
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    [
+     [
+      "a",
+      60,
+      90
+     ]
+    ],
+    true
+   ]
+  }
+ ],
+ "heldout": [
+  {
+   "kind": "combo",
+   "classes": [
+    "C",
+    "S"
+   ],
+   "from_batch": 2,
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     60,
+     120
+    ],
+    [
+     "shorten",
+     "a",
+     90
+    ],
+    [
+     "book",
+     "c",
+     90,
+     120
+    ],
+    [
+     "book",
+     "d",
+     100,
+     110
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C"
+   ],
+   "from_batch": 2,
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     0,
+     100
+    ],
+    [
+     "book",
+     "b",
+     50,
+     150
+    ],
+    [
+     "cancel",
+     "b"
+    ],
+    [
+     "cancel",
+     "a"
+    ],
+    [
+     "is_free",
+     0,
+     150
+    ],
+    [
+     "book",
+     "c",
+     0,
+     150
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    true,
+    "ok"
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "S",
+    "R",
+    "L"
+   ],
+   "from_batch": 4,
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     180
+    ],
+    [
+     "shorten",
+     "a",
+     120
+    ],
+    [
+     "reschedule",
+     "a",
+     100,
+     160
+    ],
+    [
+     "is_free",
+     60,
+     100
+    ],
+    [
+     "is_free",
+     120,
+     160
+    ],
+    [
+     "bookings"
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    true,
+    false,
+    [
+     [
+      "a",
+      100,
+      160
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "R",
+    "S",
+    "P"
+   ],
+   "from_batch": 3,
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "reschedule",
+     "a",
+     200,
+     300
+    ],
+    [
+     "shorten",
+     "a",
+     250
+    ],
+    [
+     "roundtrip"
+    ],
+    [
+     "is_free",
+     250,
+     300
+    ],
+    [
+     "is_free",
+     200,
+     250
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "P",
+    "R"
+   ],
+   "from_batch": 3,
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "roundtrip"
+    ],
+    [
+     "reschedule",
+     "a",
+     90,
+     150
+    ],
+    [
+     "is_free",
+     60,
+     90
+    ],
+    [
+     "is_free",
+     120,
+     150
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "P",
+    "S",
+    "C"
+   ],
+   "from_batch": 3,
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     60,
+     180
+    ],
+    [
+     "book",
+     "b",
+     60,
+     180
+    ],
+    [
+     "roundtrip"
+    ],
+    [
+     "shorten",
+     "a",
+     120
+    ],
+    [
+     "book",
+     "c",
+     120,
+     180
+    ],
+    [
+     "book",
+     "d",
+     150,
+     160
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C",
+    "R"
+   ],
+   "from_batch": 2,
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     0,
+     60
+    ],
+    [
+     "book",
+     "b",
+     0,
+     60
+    ],
+    [
+     "book",
+     "c",
+     100,
+     160
+    ],
+    [
+     "book",
+     "d",
+     100,
+     160
+    ],
+    [
+     "reschedule",
+     "a",
+     110,
+     130
+    ],
+    [
+     "book",
+     "e",
+     0,
+     60
+    ],
+    [
+     "is_free",
+     110,
+     130
+    ],
+    [
+     "is_free",
+     60,
+     100
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ValueError",
+    "ValueError",
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "S"
+   ],
+   "from_batch": 2,
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     120,
+     180
+    ],
+    [
+     "shorten",
+     "a",
+     200
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ],
+    [
+     "book",
+     "c",
+     60,
+     120
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ValueError",
+    false,
+    "ValueError"
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C",
+    "P",
+    "R",
+    "L"
+   ],
+   "from_batch": 4,
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     90,
+     150
+    ],
+    [
+     "reschedule",
+     "b",
+     60,
+     120
+    ],
+    [
+     "roundtrip"
+    ],
+    [
+     "bookings"
+    ],
+    [
+     "book",
+     "c",
+     100,
+     110
+    ],
+    [
+     "is_free",
+     120,
+     150
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    [
+     [
+      "a",
+      60,
+      120
+     ],
+     [
+      "b",
+      60,
+      120
+     ]
+    ],
+    "ValueError",
+    true
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "R",
+    "E"
+   ],
+   "from_batch": 1,
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "book",
+     "a",
+     60,
+     120
+    ],
+    [
+     "book",
+     "b",
+     130,
+     200
+    ],
+    [
+     "reschedule",
+     "a",
+     150,
+     170
+    ],
+    [
+     "cancel",
+     "a"
+    ],
+    [
+     "is_free",
+     60,
+     120
+    ],
+    [
+     "is_free",
+     130,
+     200
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ValueError",
+    "ok",
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "S",
+    "E"
+   ],
+   "from_batch": 5,
+   "input": [
+    [
+     "new"
+    ],
+    [
+     "shorten",
+     "x",
+     100
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "P",
+    "C"
+   ],
+   "from_batch": 3,
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "roundtrip"
+    ],
+    [
+     "book",
+     "a",
+     0,
+     60
+    ],
+    [
+     "book",
+     "b",
+     0,
+     60
+    ],
+    [
+     "book",
+     "c",
+     0,
+     60
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ValueError"
+   ]
+  },
+  {
+   "kind": "combo",
+   "classes": [
+    "C",
+    "S",
+    "R"
+   ],
+   "from_batch": 3,
+   "input": [
+    [
+     "new",
+     {
+      "capacity": 2
+     }
+    ],
+    [
+     "book",
+     "a",
+     0,
+     120
+    ],
+    [
+     "book",
+     "b",
+     60,
+     180
+    ],
+    [
+     "shorten",
+     "b",
+     100
+    ],
+    [
+     "reschedule",
+     "a",
+     50,
+     150
+    ],
+    [
+     "is_free",
+     60,
+     100
+    ],
+    [
+     "is_free",
+     100,
+     150
+    ],
+    [
+     "is_free",
+     0,
+     50
+    ]
+   ],
+   "expected": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    false,
+    true,
+    true
+   ]
+  }
+ ]
+}
